@@ -59,6 +59,17 @@ namespace Nyades.BlenderRoundTrip
 
         static string FindBlender()
         {
+            if (Application.platform == RuntimePlatform.OSXEditor)
+            {
+                const string mac = "/Applications/Blender.app/Contents/MacOS/Blender";
+                return File.Exists(mac) ? mac : "";
+            }
+            if (Application.platform == RuntimePlatform.LinuxEditor)
+            {
+                foreach (string candidate in new[] { "/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender" })
+                    if (File.Exists(candidate)) return candidate;
+                return "";
+            }
             var steam = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam/steamapps/common/Blender/blender.exe");
             if (File.Exists(steam)) return steam;
             var foundation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Blender Foundation");
@@ -73,7 +84,7 @@ namespace Nyades.BlenderRoundTrip
             {
                 avatar = (GameObject)EditorGUILayout.ObjectField("Avatar root", avatar, typeof(GameObject), true);
                 if (GUILayout.Button("Use selected object")) avatar = Selection.activeGameObject;
-                FileField("Blender executable", ref blender, "exe");
+                FileField("Blender executable", ref blender, Application.platform == RuntimePlatform.WindowsEditor ? "exe" : "");
                 FileField("Saved Blender file", ref blend, "blend", true);
                 dataFolder = EditorGUILayout.TextField("Import / backup folder", dataFolder);
                 importRig = EditorGUILayout.Toggle("Import bone edits", importRig);
@@ -148,7 +159,13 @@ namespace Nyades.BlenderRoundTrip
             return folder + "/Edited.fbx";
         }
 
-        static string Quote(string value) => "\"" + value.Replace("\"", "\\\"") + "\"";
+        internal static string Quote(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "\"\"";
+            string escaped = Regex.Replace(value, @"(\\*)" + "\"", "$1$1\\\"");
+            escaped = Regex.Replace(escaped, @"(\\+)$", "$1$1");
+            return "\"" + escaped + "\"";
+        }
         void Begin(string mode, string path)
         {
             CheckRoot(avatar);

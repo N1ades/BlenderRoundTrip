@@ -267,7 +267,13 @@ namespace Nyades.BlenderRoundTrip
         [Serializable] sealed class Config { public string id, name; public ConfigParameter[] parameters; }
         [Serializable] sealed class ConfigParameter { public string name; public ConfigAddress input; }
         [Serializable] sealed class ConfigAddress { public string address, type; }
-        static string OSCRoot() => Path.Combine(Directory.GetParent(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).FullName, "LocalLow/VRChat/VRChat/OSC");
+        internal static string OSCRoot()
+        {
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrEmpty(localAppData)) return "";
+            var parent = Directory.GetParent(localAppData);
+            return parent == null ? "" : Path.Combine(parent.FullName, "LocalLow/VRChat/VRChat/OSC");
+        }
         static string[] OSCProfiles()
         {
             string root = OSCRoot();

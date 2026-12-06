@@ -57,6 +57,8 @@ def decode(data, depth=0):
 
 
 def encode(address, value):
+    if not isinstance(address, str) or not address.startswith('/') or '\0' in address:
+        raise ValueError('Invalid OSC address')
     def padded(text):
         raw = text.encode('utf-8') + b'\0'
         return raw + b'\0' * (-len(raw) % 4)

@@ -184,17 +184,18 @@ def create_blend(payload, output):
             material['nyades_slot'] = slot
             material.use_nodes = True
             material.diffuse_color = tuple(description["color"])
-            bsdf = material.node_tree.nodes.get("Principled BSDF")
-            bsdf.inputs["Base Color"].default_value = tuple(description["color"])
-            texture = description.get("texture")
-            if texture and Path(texture).is_file():
-                try:
-                    image = bpy.data.images.load(texture, check_existing=True)
-                    node = material.node_tree.nodes.new("ShaderNodeTexImage")
-                    node.image = image
-                    material.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
-                except RuntimeError:
-                    print("Preview texture could not be loaded:", texture)
+            bsdf = next((node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is not None:
+                bsdf.inputs["Base Color"].default_value = tuple(description["color"])
+                texture = description.get("texture")
+                if texture and Path(texture).is_file():
+                    try:
+                        image = bpy.data.images.load(texture, check_existing=True)
+                        node = material.node_tree.nodes.new("ShaderNodeTexImage")
+                        node.image = image
+                        material.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
+                    except RuntimeError:
+                        print("Preview texture could not be loaded:", texture)
             mesh.materials.append(material)
         if item["skinned"]:
             groups = [obj.vertex_groups.new(name=name) for name in item["bones"]]

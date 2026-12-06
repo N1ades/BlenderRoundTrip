@@ -19,6 +19,8 @@ namespace Nyades.BlenderRoundTrip
         { if (BitConverter.IsLittleEndian) Array.Reverse(bytes); stream.Write(bytes, 0, bytes.Length); }
         public static byte[] Encode(string address, object value)
         {
+            if (string.IsNullOrEmpty(address) || !address.StartsWith("/"))
+                throw new FormatException("OSC address must start with '/'.");
             using (var stream = new MemoryStream())
             {
                 String(stream, address);
@@ -82,6 +84,9 @@ namespace Nyades.BlenderRoundTrip
             messages.Add(new Message { address = address, arguments = values.ToArray() });
         }
         public static List<Message> Decode(byte[] data)
-        { var result = new List<Message>(); Parse(data, 0, data.Length, 0, result); return result; }
+        {
+            if (data == null || data.Length == 0) throw new FormatException("Empty OSC packet.");
+            var result = new List<Message>(); Parse(data, 0, data.Length, 0, result); return result;
+        }
     }
 }

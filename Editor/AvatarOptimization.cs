@@ -43,7 +43,10 @@ namespace Nyades.BlenderRoundTrip
             var child = new GameObject("Body"); child.transform.SetParent(group.transform, false);
             child.transform.SetPositionAndRotation(body.transform.position, body.transform.rotation);
             var worldScale = body.transform.lossyScale; var parentScale = group.transform.lossyScale;
-            child.transform.localScale = new Vector3(worldScale.x / parentScale.x, worldScale.y / parentScale.y, worldScale.z / parentScale.z);
+            child.transform.localScale = new Vector3(
+                Mathf.Abs(parentScale.x) > 1e-6f ? worldScale.x / parentScale.x : 1f,
+                Mathf.Abs(parentScale.y) > 1e-6f ? worldScale.y / parentScale.y : 1f,
+                Mathf.Abs(parentScale.z) > 1e-6f ? worldScale.z / parentScale.z : 1f);
             var merged = child.AddComponent<SkinnedMeshRenderer>();
             EditorUtility.CopySerialized(body, merged);
             merged.sharedMesh = null; merged.sharedMaterials = new Material[0]; merged.bones = new Transform[0];

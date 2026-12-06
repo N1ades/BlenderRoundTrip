@@ -249,13 +249,16 @@ class Receiver:
             now = time.monotonic()
             for token, (key, _, received, obj) in list(self.latest.items()):
                 if now - received > 1.0:
-                    saved = self.saved.get(token)
-                    if obj.mode != 'OBJECT':
-                        continue
-                    if saved:
-                        _, key.value, key.slider_min, key.slider_max, key.mute = saved
-                        changed = True
-                    del self.latest[token]
+                    try:
+                        if obj.mode != 'OBJECT':
+                            continue
+                        saved = self.saved.get(token)
+                        if saved:
+                            _, key.value, key.slider_min, key.slider_max, key.mute = saved
+                            changed = True
+                    except ReferenceError:
+                        self.saved.pop(token, None)
+                    self.latest.pop(token, None)
             self.metric_ticks += 1
             elapsed = now - self.metric_start
             if elapsed >= 1:
